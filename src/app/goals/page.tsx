@@ -39,7 +39,6 @@ type RawWithdrawIncome = {
   amount: number;
   source: string;
   month: string;
-  created_at: string;
 };
 
 export default async function GoalsPage() {
@@ -78,11 +77,10 @@ export default async function GoalsPage() {
           .ilike("categories.name", "%nabung%"),
         supabase
           .from("incomes")
-          .select("id, goal_id, amount, source, month, created_at")
+          .select("id, goal_id, amount, source, month")
           .eq("household_id", householdId)
           .not("goal_id", "is", null)
-          .order("month", { ascending: false })
-          .order("created_at", { ascending: false }),
+          .order("month", { ascending: false }),
         supabase
           .from("categories")
           .select("id, name")
@@ -214,7 +212,7 @@ export default async function GoalsPage() {
     pushTx(w.goal_id, {
       id: w.id,
       type: "withdraw",
-      date: (w.created_at || w.month).slice(0, 10),
+      date: w.month.slice(0, 10),
       monthKey: w.month,
       title: w.source || "Penarikan Tabungan",
       note: null,
